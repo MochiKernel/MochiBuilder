@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img">
+<title>The steps from a .nup file to the running game</title>
+<rect width="860" height="360" rx="8" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600">From your dump to the game</text>
+<rect x="24" y="64" width="180" height="84" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="114" y="102" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Your .nup file</text>
+<text x="114" y="120" font-size="12" fill="#666666" text-anchor="middle">your own dump</text>
+<rect x="235" y="64" width="180" height="84" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="325" y="102" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Read and check</text>
+<text x="325" y="120" font-size="12" fill="#666666" text-anchor="middle">the program's SHA-256</text>
+<polyline points="204,106 229,106" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="235,106 226,101 226,111" fill="#777777"/>
+<rect x="446" y="64" width="180" height="84" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="536" y="102" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Lifter</text>
+<text x="536" y="120" font-size="12" fill="#666666" text-anchor="middle">ARM64 to C</text>
+<polyline points="415,106 440,106" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="446,106 437,101 437,111" fill="#777777"/>
+<rect x="657" y="64" width="180" height="84" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="747" y="102" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Clang</text>
+<text x="747" y="120" font-size="12" fill="#666666" text-anchor="middle">C to x86-64</text>
+<polyline points="626,106 651,106" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="657,106 648,101 648,111" fill="#777777"/>
+<rect x="24" y="220" width="180" height="84" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="114" y="258" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">The game's app</text>
+<text x="114" y="276" font-size="12" fill="#666666" text-anchor="middle">loads it and plays</text>
+<rect x="235" y="220" width="180" height="84" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="325" y="258" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">game_code.so</text>
+<text x="325" y="276" font-size="12" fill="#666666" text-anchor="middle">450 MB</text>
+<polyline points="235,262 210,262" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="204,262 213,267 213,257" fill="#777777"/>
+<rect x="446" y="220" width="180" height="84" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="536" y="258" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">LLD</text>
+<text x="536" y="276" font-size="12" fill="#666666" text-anchor="middle">350 objects to 1 file</text>
+<polyline points="446,262 421,262" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="415,262 424,267 424,257" fill="#777777"/>
+<polyline points="747,148 747,262 632,262" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="626,262 635,267 635,257" fill="#777777"/>
+<polyline points="114,148 114,214" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/><polygon points="114,220 109,211 119,211" fill="#777777"/>
+<text x="126" y="188" font-size="12" fill="#666666" text-anchor="start">pictures, sound, levels</text>
+<rect x="24" y="327" width="14" height="14" rx="4" fill="#e9f2fd" stroke="#257de0"/>
+<text x="46" y="339" font-size="12" fill="#666666" text-anchor="start">done by Mochi Builder on the PS5</text>
+</svg>

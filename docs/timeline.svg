@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 392" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img">
+<title>MB of C written and compiled during one build</title>
+<rect width="860" height="392" rx="8" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Writing C and compiling it at the same time</text>
+<text x="24" y="56" font-size="13" fill="#666666" text-anchor="start">MB of C over the minutes of one build on the PS5</text>
+<rect x="24" y="69" width="14" height="4" rx="2" fill="#257de0"/>
+<text x="44" y="76" font-size="13" fill="#191919" text-anchor="start">Written by the lifter</text>
+<rect x="194" y="69" width="14" height="4" rx="2" fill="#f47230"/>
+<text x="214" y="76" font-size="13" fill="#191919" text-anchor="start">Compiled</text>
+<line x1="70" x2="810" y1="350" y2="350" stroke="#e6e6e6"/>
+<text x="60" y="354" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="70" x2="810" y1="287.5" y2="287.5" stroke="#e6e6e6"/>
+<text x="60" y="291.5" font-size="12" fill="#666666" text-anchor="end">400</text>
+<line x1="70" x2="810" y1="225" y2="225" stroke="#e6e6e6"/>
+<text x="60" y="229" font-size="12" fill="#666666" text-anchor="end">800</text>
+<line x1="70" x2="810" y1="162.5" y2="162.5" stroke="#e6e6e6"/>
+<text x="60" y="166.5" font-size="12" fill="#666666" text-anchor="end">1,200</text>
+<line x1="70" x2="810" y1="100" y2="100" stroke="#e6e6e6"/>
+<text x="60" y="104" font-size="12" fill="#666666" text-anchor="end">1,600</text>
+<text x="70" y="372" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<text x="240.507" y="372" font-size="12" fill="#666666" text-anchor="middle">5</text>
+<text x="411.014" y="372" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<text x="581.521" y="372" font-size="12" fill="#666666" text-anchor="middle">15</text>
+<text x="752.028" y="372" font-size="12" fill="#666666" text-anchor="middle">20</text>
+<text x="810" y="372" font-size="12" fill="#666666" text-anchor="end">minutes</text>
+<polyline points="112.1,350.0 129.5,350.0 146.8,340.3 164.4,332.2 181.9,324.2 218.8,305.9 268.4,283.9 324.9,260.5 396.4,231.1 445.2,211.7 487.8,195.6 544.6,172.3 594.3,151.4 644.2,129.4 704.9,116.1 785.0,116.1 806.2,116.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="112.1,350.0 129.5,350.0 146.8,346.4 164.4,338.9 181.9,330.3 218.8,320.2 268.4,310.8 324.9,302.7 396.4,293.0 445.2,275.6 487.8,259.1 544.6,233.1 594.3,210.5 644.2,189.7 785.0,128.8 806.2,116.1" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="806.192" cy="116.094" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="806.192" y="104.094" font-size="13" fill="#191919" text-anchor="end" font-weight="600">1,497 MB</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 384" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img">
+<title>The lifter, the queue, the compiler threads and the linker</title>
+<rect width="860" height="384" rx="8" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Everything at the same time</text>
+<rect x="24" y="120" width="160" height="84" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="104" y="158" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Lifter</text>
+<text x="104" y="176" font-size="12" fill="#666666" text-anchor="middle">1 thread, Python</text>
+<rect x="300" y="120" width="140" height="84" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="370" y="158" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Queue</text>
+<text x="370" y="176" font-size="12" fill="#666666" text-anchor="middle">at most 400 MB</text>
+<rect x="510" y="105" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="532" y="127" font-size="12" fill="#666666" text-anchor="middle">1</text>
+<rect x="562" y="105" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="584" y="127" font-size="12" fill="#666666" text-anchor="middle">2</text>
+<rect x="614" y="105" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="636" y="127" font-size="12" fill="#666666" text-anchor="middle">3</text>
+<rect x="666" y="105" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="688" y="127" font-size="12" fill="#666666" text-anchor="middle">4</text>
+<rect x="510" y="147" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="532" y="169" font-size="12" fill="#666666" text-anchor="middle">5</text>
+<rect x="562" y="147" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="584" y="169" font-size="12" fill="#666666" text-anchor="middle">6</text>
+<rect x="614" y="147" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="636" y="169" font-size="12" fill="#666666" text-anchor="middle">7</text>
+<rect x="666" y="147" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="688" y="169" font-size="12" fill="#666666" text-anchor="middle">8</text>
+<rect x="510" y="189" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="532" y="211" font-size="12" fill="#666666" text-anchor="middle">9</text>
+<rect x="562" y="189" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="584" y="211" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<rect x="614" y="189" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="636" y="211" font-size="12" fill="#666666" text-anchor="middle">11</text>
+<rect x="666" y="189" width="44" height="34" rx="6" fill="#e9f2fd" stroke="#257de0"/>
+<text x="688" y="211" font-size="12" fill="#666666" text-anchor="middle">12</text>
+<text x="612" y="92" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">12 compiler threads</text>
+<polyline points="184,162 294,162" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="300,162 291,157 291,167" fill="#777777"/>
+<text x="242" y="150" font-size="12" fill="#666666" text-anchor="middle">pieces of C</text>
+<text x="242" y="182" font-size="12" fill="#666666" text-anchor="middle">about 4 MB</text>
+<polyline points="440,162 498,162" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="504,162 495,157 495,167" fill="#777777"/>
+<rect x="530" y="290" width="164" height="70" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="612" y="321" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">350 objects</text>
+<text x="612" y="339" font-size="12" fill="#666666" text-anchor="middle">on the disk</text>
+<polyline points="612,229 612,284" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="612,290 607,281 617,281" fill="#777777"/>
+<rect x="300" y="290" width="140" height="70" rx="10" fill="#e9f2fd" stroke="#257de0"/>
+<text x="370" y="321" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">LLD</text>
+<text x="370" y="339" font-size="12" fill="#666666" text-anchor="middle">the linker</text>
+<polyline points="530,325 446,325" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="440,325 449,330 449,320" fill="#777777"/>
+<rect x="24" y="290" width="160" height="70" rx="10" fill="#f6f6f6" stroke="#d0d0d0"/>
+<text x="104" y="321" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">game_code.so</text>
+<text x="104" y="339" font-size="12" fill="#666666" text-anchor="middle">450 MB</text>
+<polyline points="300,325 190,325" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round"/><polygon points="184,325 193,330 193,320" fill="#777777"/>
+<polyline points="104,120 104,64 612,64 612,70" fill="none" stroke="#777777" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/><polygon points="612,76 607,67 617,67" fill="#777777"/>
+<text x="350" y="57" font-size="12" fill="#666666" text-anchor="middle">helps to compile when it is done</text>
+</svg>
