@@ -28,12 +28,13 @@ sources += [os.path.join(HERE, n) for n in ("main.c", "build.c", "nup.c")] + [
     os.path.join(package.APP, n) for n in ("compiler.cpp", "linker.cpp", "fast_heap.c", "missing.c", "ui.c", "draw.c", "screen.c")]
 flags["build.c"] = ["-I" + os.path.join(ROOT, "lifter")]
 flags["nup.c"] = ["-I" + os.path.join(os.environ.get("ZSTD") or "/opt/homebrew/opt/zstd", "include")]
-libraries += sorted(glob.glob(package.CLANG + "/lib/lib*.a")) + [os.path.join(package.KIT, "lib", "libzstd.a")]
+libraries += sorted(glob.glob(package.CLANG + "/lib/lib*.a"))
 out = package.build("PPSA99436", "Mochi Builder", os.path.join(ROOT, "work", "builder-app"), sources, libraries, icon="M", flags=flags, local=local,
                     content="MOCHIBUILDER0000")
 port.lifter(os.path.join(out, "lifter"))
 port.version(os.path.join(out, "lifter"))
 shutil.rmtree(os.path.join(out, "games"), ignore_errors=True)
+shutil.copyfile(os.path.join(HERE, "same-lifters.txt"), os.path.join(out, "same-lifters.txt"))
 for name, to in (("icon0.png", "icon0.png"), ("pic0.dds", "pic0.dds"), ("pic0.dds", "pic1.dds"), ("snd0.at9", "snd0.at9")):
     if os.path.exists(os.path.join(pictures, name)):
         shutil.copyfile(os.path.join(pictures, name), os.path.join(out, "sce_sys", to))

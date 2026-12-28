@@ -26,8 +26,8 @@ int main(int n, char **v) {
 """
 
 
-def make(path, files, mode="raw", name=None, title=0x0400000000001000):
-    """Two titles; the older one's program is different. A folder and a romfs lie beside the program."""
+def make(path, files, mode="raw", name=None, title=0x0400000000001000, beside=None):
+    """Two titles; the older one's program is different. beside: the (id, version) of that one, else the same id and version 0. A folder and a romfs lie beside the program."""
     strings, blob, records, dirs, children = b"", b"", b"", [], []
     blob_at = 1 << 16
 
@@ -51,7 +51,8 @@ def make(path, files, mode="raw", name=None, title=0x0400000000001000):
     for n, l in zip(("", "exefs", "", "exefs", "romfs", "more"), lists):
         dirs.append(struct.pack("<IIIIQ", *text(n), len(children), len(l), 0))
         children += l
-    titles = b"".join(struct.pack("<QIIII40x", title, r, e, m, v) for r, e, m, v in ((0, 1, 0xffffffff, 0), (2, 3, 4, 65536)))
+    titles = b"".join(struct.pack("<QIIII40x", i, r, e, m, v) for i, r, e, m, v in (
+        (beside[0] if beside else title, 0, 1, 0xffffffff, beside[1] if beside else 0), (title, 2, 3, 4, 65536)))
     tables = titles + b"".join(dirs) + records + struct.pack("<%dI" % len(children), *children)
     toc = struct.pack("<4sIQQQQ8x", b"TOC\1", 2, 6, len(records) // 80, 0x30 + len(tables), len(strings)) + tables + strings
     assert 0x80 + len(toc) < blob_at
@@ -98,6 +99,9 @@ def test():
                     f.write(broken)
                 run(t + "/broken.nup")
                 shutil.rmtree(t + "/out", ignore_errors=True)   # (broken names are new files each time)
+        for beside in ((0x0100000000001000, 65536), (0x0100000000001000, 1 << 20)):   # a Switch 2 Edition lies beside the Switch 1 game
+            make(t + "/g.nup", files, beside=beside)
+            assert run(t + "/g.nup") == "fine 0400000000001000 65536 6", run(t + "/g.nup")
         for name in ("../x", "a/b", ".hidden", "x" * 64):
             make(t + "/g.nup", files, name=name)
             assert run(t + "/g.nup") == "unreadable", name

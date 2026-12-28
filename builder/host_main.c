@@ -1,4 +1,4 @@
-/* The whole build on a computer: host_main APP EXEFS WORK THREADS (APP as port.py makes it). SPDX-License-Identifier: GPL-3.0-or-later */
+/* The whole build on a computer: host_main APP EXEFS WORK THREADS [NUP] (APP as port.py makes it). SPDX-License-Identifier: GPL-3.0-or-later */
 #include "build.h"
 #include <pthread.h>
 #include <stdio.h>
@@ -13,10 +13,10 @@ static void step(int number, int state, const char *text) { printf("%5ld STEP %d
 static void *work(void *plan) { return fine = build_run(plan), finished = 1, NULL; }
 
 int main(int count, char **v) {
-    if (count != 5) return 2;
+    if (count != 5 && count != 6) return 2;
     char port[600];
     snprintf(port, sizeof port, "%s/port", v[1]);
-    BuildPlan plan = {v[1], port, v[2], v[3], atoi(v[4]), say, step, NULL};
+    BuildPlan plan = {v[1], port, v[2], v[3], atoi(v[4]), say, step, NULL, v[5]};
     pthread_t thread;
     pthread_attr_t a;
     pthread_attr_init(&a);

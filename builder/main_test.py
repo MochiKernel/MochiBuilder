@@ -81,7 +81,8 @@ with tempfile.TemporaryDirectory() as t:
     case("the .nup in the other folder", lambda: (recipe(homebrew + "/PPSA1/mochi"), nup(t + "/other")), "1 files; Press X")
     case("the .nup in both folders, once", lambda: (both(), nup(t + "/other")), "1 files; Press X")
     case("another version", lambda: (recipe(homebrew + "/PPSA1/mochi", version=1), nup()), "1 games known, 1 files; This file can't be built here")
-    case("a recipe for a newer Builder", lambda: (recipe(homebrew + "/PPSA1/mochi", format=2), nup()), "1 games known, 1 files; This file can't be built here")
+    case("a recipe of format 2", lambda: (recipe(homebrew + "/PPSA1/mochi", format=2), nup()), "1 games known, 1 files; Press X")
+    case("a recipe for a newer Builder", lambda: (recipe(homebrew + "/PPSA1/mochi", format=3), nup()), "1 games known, 1 files; This file can't be built here")
     case("a bad folder name", lambda: (recipe(homebrew + "/PPSA1/mochi", folder="../x"), nup()), "0 games known, 1 files; This file can't be built here")
     def three():
         for i, n in enumerate(("Zed", "Alpha", "Middle")):
@@ -98,6 +99,12 @@ with tempfile.TemporaryDirectory() as t:
     case("a new lifter does not make it old", lambda: write(t + "/app/lifter/version.txt", "lifter2\n"), "1 files; Close this app", keep=True)
     case("a new recipe does", lambda: write(homebrew + "/PPSA1/mochi/port/version.txt", "port2\n"), "1 files; Press X", keep=True)
     case("with a new lifter the result is not compared", lambda: write(t + "/built", "something else"), "not compared", "finished after", press=True, keep=True)
+    write(t + "/app/same-lifters.txt", "lifter0 a note\nlifter1 a note\n")
+    case("with one that is known to do the same it is", both, "FAILED after", press=True)
+    os.remove(t + "/app/same-lifters.txt")
     write(t + "/app/lifter/version.txt", "lifter1\n")
+    case("a game whose result is not known", lambda: (recipe(homebrew + "/PPSA1/mochi", result=""), nup()), "not compared", "finished after", press=True)
+    case("a file it needs is missing", lambda: recipe(homebrew + "/PPSA1/mochi", needs="files/x"), "1 files; Press X", keep=True)
+    case("and is there", lambda: write(data + "/a-game/files/x", "x"), "1 files; Close this app", keep=True)
     case("a wrong result", both, "FAILED after", press=True)
     assert not os.path.exists(data + "/a-game/done.txt")

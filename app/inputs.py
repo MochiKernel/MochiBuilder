@@ -15,15 +15,15 @@ kit = os.path.join(os.environ.get("PS5_KIT") or os.path.expanduser("~/ps5-kit"),
 clang = os.path.join(os.environ.get("LLVM_BIN") or "/opt/homebrew/opt/llvm@18/bin", "clang")
 
 
-def options(sources, out, prefix, made=None):
+def options(sources, out, prefix, made=None, change=None):
     """(Clang's own options for these files of one project, how many headers and folders were copied into out). prefix: where the app finds
-    out. made: what stands for the folder of the lifter's files, whose headers are then not copied."""
+    out. made: what stands for the folder of the lifter's files, whose headers are then not copied. change: {the kit's option: the project's}"""
     gen = next(os.path.dirname(s) for s in sources if os.path.basename(os.path.dirname(s)) == "gen")
     work = os.path.dirname(os.path.dirname(os.path.dirname(gen)))
     with open(os.path.join(kit, "kit.json")) as f:
         info = json.load(f)
     flags = [a.replace("{kit}", kit).replace("{rt64}", os.path.join(work, "rt64")).replace("{gen}", gen)
-             for a in info["target_flags"] + info["game_flags"]]
+             for a in info["target_flags"] + [(change or {}).get(a, a) for a in info["game_flags"]]]
 
     def run(*more):
         return subprocess.run([clang] + flags + list(more), capture_output=True, text=True, check=True)

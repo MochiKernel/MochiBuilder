@@ -1,8 +1,8 @@
 """Make what the builder needs for one game, except the game: python3 builder/port.py PROJECT SPLIT OUT
 
 PROJECT: a ps5-kit project that was built once on a computer (Squid2Recomp). SPLIT: the folder with its link as two files (game.rsp, a64_rt.c).
-OUT/lifter: Python, ps5-kit's lifter and ours. OUT/port: the compiler's options and headers, the link's arguments and script, a64_rt.c and
-the names of the stubs that the project's runtime has itself. Nothing in OUT comes from the game.
+OUT/lifter: Python, ps5-kit's lifter and ours. OUT/port: the compiler's options and headers, the link's arguments and script, a64_rt.c, the
+names of the imports that the project's runtime has itself, and in game/ what this game changes (build_lift.py, Game). Nothing in OUT comes from the game.
 """
 import hashlib
 import os
@@ -27,13 +27,14 @@ def lifter(out):
         shutil.copy(f, out)
 
 
-def port(project, split, out):
+def port(project, split, out, game=(), change=None):
+    """game: files for port/game, one of them named game.py; change: compiler options, as in inputs.options"""
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     gen = os.path.join(project, "work", "lift", "sa", "gen")
     shutil.copy(os.path.join(split, "a64_rt.c"), out)
     sources = [os.path.join(gen, n) for n in ("a64_stubs.c", "a64_suyu.c", "hos_image.c", "nvn2_exports.c", "a64_hooks.c", "code_020.c")]
-    args, headers, _ = inputs.options(sources + [os.path.join(split, "a64_rt.c")], os.path.join(out, "include"), "{port}/include", "{work}/sa/gen")
+    args, headers, _ = inputs.options(sources + [os.path.join(split, "a64_rt.c")], os.path.join(out, "include"), "{port}/include", "{work}/sa/gen", change)
     with open(os.path.join(out, "args.txt"), "w") as f:
         f.writelines(a + "\n" for a in args)
 
@@ -43,6 +44,11 @@ def port(project, split, out):
             stubs.update(re.findall(r"^(?:HLE|REMOVABLE|NOTHING)\((_Z\w+)\)", f.read(), re.M))
     with open(os.path.join(out, "stubs.txt"), "w") as f:
         f.writelines(s + "\n" for s in sorted(stubs))
+
+    if game:
+        os.makedirs(os.path.join(out, "game"))
+        for f in game:
+            shutil.copy(f, os.path.join(out, "game"))
 
     with open(os.path.join(split, "game.rsp")) as f:
         link = [line.strip().strip('"') for line in f]
@@ -73,18 +79,18 @@ def version(out):
     return h.hexdigest()
 
 
-def recipe(game, project, split, out):
+def recipe(game, project, split, out, files=(), change=None):
     """All that the Builder needs to know about a game (a folder of games/), in out: it goes into the game's own app as mochi/"""
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    port(os.path.abspath(project), os.path.abspath(split), os.path.join(out, "port"))
+    port(os.path.abspath(project), os.path.abspath(split), os.path.join(out, "port"), files, change)
     version(os.path.join(out, "port"))
     now = os.path.join(ROOT, "work", "lifter")
     lifter(now)
     with open(os.path.join(HERE, "games", game, "game.txt")) as f:
         text = f.read()
     with open(os.path.join(out, "game.txt"), "w") as f:
-        f.write("format=1\nfolder=%s\n%slifter=%s\n" % (game, text, version(now)))
+        f.write("format=%d\nfolder=%s\n%slifter=%s\n" % (2 if files else 1, game, text, version(now)))   # (Builder 0.1.0 can't do format 2 and says so)
 
 
 if __name__ == "__main__":

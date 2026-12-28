@@ -19,16 +19,21 @@ static int plain(const char *name) {
     return 1;
 }
 
-/* The newest title's exefs folder. */
+/* The exefs folder of the newest title. A Switch 2 title (04...) comes before a Switch 1 title (01...): a Switch 2 Edition's dump has both,
+   of the same version. */
 static int read_program(FILE *f, Nup *nup) {
     struct { uint32_t magic, titles; uint64_t dirs, files, strings, strings_size; } toc;
     if (!read_at(f, TOC, &toc, sizeof toc) || memcmp(&toc.magic, "TOC\1", 4)) return 0;
     if (!toc.titles || toc.titles > 64 || toc.dirs > MOST_RECORDS || toc.files > MOST_RECORDS) return 0;
     uint32_t exefs = UINT32_MAX;
+    uint64_t best = 0;
     for (uint32_t i = 0; i < toc.titles; i++) {
         struct { uint64_t id; uint32_t root, exefs, romfs, version; } title;
         if (!read_at(f, TITLES + i * TITLE, &title, sizeof title)) return 0;
-        if (i && title.version <= nup->version) continue;
+        if (title.exefs == UINT32_MAX) continue;   /* (only data) */
+        const uint64_t rank = ((uint64_t)(title.id >> 56 == 4) << 32 | title.version) + 1;
+        if (rank <= best) continue;
+        best = rank;
         nup->title = title.id, nup->version = title.version, exefs = title.exefs;
     }
     const uint64_t dirs = TITLES + (uint64_t)toc.titles * TITLE, files = dirs + toc.dirs * DIR_SIZE, children = files + toc.files * FILE_SIZE;

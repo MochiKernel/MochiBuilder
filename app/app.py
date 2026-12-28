@@ -49,9 +49,9 @@ def lifter():
         with open(os.path.join(here, n)) as f:
             text = f.read()
         local += re.findall(r"^(?:size_t|W|int|long) \*?(\w+)\(", text, re.M) + re.findall(r"NONE\((\w+)\)(?! long)", text)
-    return ([os.path.join(here, n) for n in ("python.c", "wide.c", "none.c", "_lift.cpp")], sorted(glob.glob(PYTHON + "/lib/*.a")),
+    return ([os.path.join(here, n) for n in ("python.c", "wide.c", "none.c", "_lift.cpp")], sorted(glob.glob(PYTHON + "/lib/*.a")) + [os.path.join(KIT, "lib", "libzstd.a")],
             {"python.c": python, "wide.c": ["-fno-builtin", "-w"], "none.c": ["-fno-builtin", "-w"],
-             "_lift.cpp": ["-std=c++20", '-DTRANSLATOR="%s/src/third_party/a64-kit/lift/suyu/arm64_to_c.h"' % KIT]}, local)
+             "_lift.cpp": ["-std=c++20", "-I" + os.path.join(os.environ.get("ZSTD") or "/opt/homebrew/opt/zstd", "include"), '-DTRANSLATOR="%s/src/third_party/a64-kit/lift/suyu/arm64_to_c.h"' % KIT]}, local)
 
 
 def build(title_id, name, work, sources, libraries, icon="{ }", flags={}, local=(), content="PS5CLANGTEST0000"):
@@ -107,7 +107,7 @@ def build(title_id, name, work, sources, libraries, icon="{ }", flags={}, local=
                     "-define", "png:color-type=2", "-depth", "8", out + "/sce_sys/icon0.png"], check=True)
     param = {"ageLevel": {"default": 0}, "applicationCategoryType": 0, "applicationDrmType": "free", "attribute": 0, "attribute2": 0,
              "attribute3": 139722816, "conceptId": title_id[4:], "contentBadgeType": 1, "contentId": "UP9000-%s_00-%s" % (title_id, content),
-             "contentVersion": "01.000.001", "downloadDataSize": 256,
+             "contentVersion": "01.000.002", "downloadDataSize": 256,
              "gameIntent": {"permittedIntents": [{"intentType": "launchActivity"}]}, "kernel": {"flexibleMemorySize": 754974720},
              "localizedParameters": {"defaultLanguage": "en-US", "en-US": {"titleName": name}}, "masterVersion": "01.00",
              "requiredSystemSoftwareVersion": "0x0000000000000000", "sdkVersion": "0x0000000000000000", "titleId": title_id, "versionFileUri": ""}

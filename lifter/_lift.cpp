@@ -10,6 +10,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <zstd.h>
 
 using namespace suyu::recomp;
 
@@ -171,7 +172,65 @@ static PyObject *code_addresses(PyObject *, PyObject *args) {
     return result;
 }
 
-static PyMethodDef methods[] = {{"decompress", decompress, METH_VARARGS, nullptr}, {"translate", translate, METH_O, nullptr},
+/* unzstd(data, size) -> bytes: one Zstandard frame of a file with that size */
+static PyObject *unzstd(PyObject *, PyObject *args) {
+    Py_buffer in;
+    Py_ssize_t size;
+    if (!PyArg_ParseTuple(args, "y*n", &in, &size)) return nullptr;
+    PyObject *result = size < 0 ? PyErr_Format(PyExc_ValueError, "negative size") : PyBytes_FromStringAndSize(nullptr, size);
+    if (result) {
+        const size_t whole = ZSTD_findFrameCompressedSize(in.buf, (size_t)in.len);   /* (something else may follow it) */
+        const size_t n = ZSTD_isError(whole) ? whole : ZSTD_decompress(PyBytes_AS_STRING(result), (size_t)size, in.buf, whole);
+        if (ZSTD_isError(n) || n != (size_t)size) {
+            Py_CLEAR(result);
+            PyErr_SetString(PyExc_ValueError, "bad Zstandard data");
+        }
+    }
+    PyBuffer_Release(&in);
+    return result;
+}
+
+/* unyaz0(data) -> bytes: a Yaz0 file, as many games pack theirs. Every length is checked. */
+static PyObject *unyaz0(PyObject *, PyObject *args) {
+    const unsigned char *in;
+    Py_ssize_t in_size;
+    if (!PyArg_ParseTuple(args, "y#", &in, &in_size)) return nullptr;
+    if (in_size < 16 || memcmp(in, "Yaz0", 4)) return PyErr_Format(PyExc_ValueError, "no Yaz0 data");
+    const size_t size = (size_t)in[4] << 24 | in[5] << 16 | in[6] << 8 | in[7];
+    PyObject *result = PyBytes_FromStringAndSize(nullptr, (Py_ssize_t)size);
+    if (!result) return nullptr;
+    unsigned char *const start = (unsigned char *)PyBytes_AS_STRING(result), *out = start, *const out_end = start + size;
+    const unsigned char *const end = in + in_size;
+    in += 16;
+    bool ok = true;
+    for (unsigned code = 0, left = 0; ok && out < out_end; left--, code <<= 1) {
+        if (!left) {
+            if (in == end) { ok = false; break; }
+            code = *in++, left = 8;
+        }
+        if (code & 0x80) {
+            if (in == end) { ok = false; break; }
+            *out++ = *in++;
+            continue;
+        }
+        if (end - in < 2) { ok = false; break; }
+        const size_t back = ((in[0] & 15u) << 8 | in[1]) + 1;
+        size_t n = in[0] >> 4;
+        in += 2;
+        if (n) n += 2;
+        else if (in == end) { ok = false; break; }
+        else n = *in++ + 0x12u;
+        if (back > (size_t)(out - start)) { ok = false; break; }
+        if (n > (size_t)(out_end - out)) n = (size_t)(out_end - out);
+        for (const unsigned char *from = out - back; n--;) *out++ = *from++;   /* may overlap: byte by byte */
+    }
+    if (ok) return result;
+    Py_DECREF(result);
+    return PyErr_Format(PyExc_ValueError, "bad Yaz0 data");
+}
+
+static PyMethodDef methods[] = {{"unzstd", unzstd, METH_VARARGS, nullptr}, {"unyaz0", unyaz0, METH_VARARGS, nullptr},
+                                {"decompress", decompress, METH_VARARGS, nullptr}, {"translate", translate, METH_O, nullptr},
                                 {"runtime_text", runtime_text, METH_O, nullptr}, {"code_addresses", code_addresses, METH_VARARGS, nullptr},
                                 {nullptr, nullptr, 0, nullptr}};
 static PyModuleDef definition = {PyModuleDef_HEAD_INIT, "_lift", nullptr, -1, methods, nullptr, nullptr, nullptr, nullptr};

@@ -1,9 +1,10 @@
 """build_lift.py : the lifter's part of a whole build. ps5-kit's lifter runs as it is, but each file of C goes to the compiler (app.put)
-as soon as it is made, in small pieces, and never to the disk. SPDX-License-Identifier: GPL-3.0-or-later"""
+as soon as it is made, in small pieces, and never to the disk. A game's port can bring game.py in port/game (see Game). SPDX-License-Identifier: GPL-3.0-or-later"""
 import builtins
 import collections
 import os
 import re
+import sys
 import time
 
 import app
@@ -57,12 +58,36 @@ class Taken:
             self.done("".join(self.parts))
 
 
+class Game:
+    """What one game needs besides: port/game/game.py, which may have any of these functions, and the files it imports.
+
+    before(work)          the lifter's modules can be imported and changed; work/sa/image is there as soon as the lifter looks for functions
+    code(text) -> text    each file of C, before it is compiled
+    after()               all of them were written
+    files(nup, out)       makes files out of the game's data (nup: the path of the .nup file) in the folder out. The compiler still works then."""
+
+    def __init__(self, port):
+        folder, self.module = os.path.join(port, "game"), None
+        if os.path.exists(os.path.join(folder, "game.py")):
+            sys.path.append(folder)
+            import game
+            self.module = game
+
+    def __call__(self, name, *args):
+        function = getattr(self.module, name, None)
+        return function(*args) if function else args[0] if args else None
+
+
 class Hand:
-    def __init__(self, gen):
+    def __init__(self, gen, game, ours):
+        self.game, self.ours = game, ours
         self.gen, self.lifter, self.functions, self.table = gen, None, 0, {}
         self.marks = collections.Counter()
 
     def prepare(self):
+        import standalone
+        inner = standalone.implemented
+        standalone.implemented = lambda: inner() | {"imp_" + n for n in self.ours}   # (else they get an empty stub, or none)
         import a64_lift
         import a64_rtgen
         import chunks
@@ -117,32 +142,40 @@ class Hand:
             text = self.a64_lift.mark_groups(text, self.marks)
         count = len(self.lifted_c.HEAD.findall(text))
         text, _ = self.split_giants.split_text(text)
-        app.put(name, text)
+        app.put(name, self.game("code", text))
         self.functions += count
         app.progress(self.functions, len(self.lifter.funcs))
 
 
-def main(kit_src, exefs, work, port):
-    """port/stubs.txt: names whose empty stubs the port defines itself"""
-    import sys
+def main(kit_src, exefs, work, port, nup=None):
+    """port/stubs.txt: the game's imports that the port's own runtime has"""
     lines = sys.stdout = sys.stderr = Lines(sys.stdout)
     gen = os.path.join(work, "sa", "gen")
-    hand = Hand(gen)
     try:
-        run_lift.main(kit_src, exefs, work, hand.prepare)
         with open(os.path.join(port, "stubs.txt")) as f:
             ours = set(f.read().split())
+        game = Game(port)
+        hand = Hand(gen, game, ours)
+
+        def prepare():
+            hand.prepare()
+            game("before", work)
+        run_lift.main(kit_src, exefs, work, prepare)
+        game("after")
         for name in ("a64_stubs.c", "a64_suyu.c", "hos_image.c", "nvn2_exports.c"):
             with open(os.path.join(gen, name), encoding="utf-8") as f:
                 text = f.read()
-            if name == "a64_stubs.c":
-                text = "".join(l for l in text.splitlines(True) if not (l.startswith("void imp_") and l[len("void imp_"):].split("(")[0] in ours))
             app.put(name, text)
         with open(os.path.join(port, "a64_rt.c"), encoding="utf-8") as f:
             app.put("a64_rt.c", f.read())
         if hand.functions != len(hand.lifter.funcs):
             raise ValueError("%d of %d functions were written" % (hand.functions, len(hand.lifter.funcs)))
         lines.next()
+        if nup and hasattr(game.module, "files"):
+            since = time.time()
+            os.makedirs(os.path.join(work, "files"), exist_ok=True)
+            game("files", nup, os.path.join(work, "files"))
+            print("the game's files were made in %.1f s" % (time.time() - since))
     except BaseException:
         app.step(min(lines.at, WRITE), FAILED, "failed")
         raise

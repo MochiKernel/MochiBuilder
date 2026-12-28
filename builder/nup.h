@@ -7,7 +7,7 @@
 typedef struct { char name[64]; uint64_t size, offset, stored; uint8_t sum[32]; int packed; } NupFile;
 typedef struct {
     uint64_t size, have;   /* the size the file says it should have, and the size it has: smaller while it is copied */
-    uint64_t title;        /* the newest title in it */
+    uint64_t title;        /* the newest title in it that has a program */
     uint32_t version;
     int count;             /* files of its program; 0 as long as their names can't be read yet */
     NupFile files[16];

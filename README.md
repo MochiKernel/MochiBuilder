@@ -8,16 +8,28 @@ This repository has no game files, no game code and no keys.
 
 ## Use it
 
-You need a jailbroken PS5 (tested on firmware 13.60 only), your own decrypted `.nup` dump, and the app of a game that supports it. So far that is one: [Squid2Recomp](https://github.com/MochiKernel/Squid2Recomp), Splatoon Raiders 1.1.1.
+You need a jailbroken PS5 (tested on firmware 13.60 only), your own decrypted `.nup` dump, and the app of a game that supports it. These do:
 
-1. Download [`PPSA99436.zip`](https://github.com/MochiKernel/MochiBuilder/releases/download/v0.1.0-beta/PPSA99436.zip) ([all releases](https://github.com/MochiKernel/MochiBuilder/releases)), unzip it and copy the folder to `/data/homebrew/` on the PS5. Do the same with the game's app.
+| App | Game | Time on the PS5 |
+|---|---|---|
+| [Squid2Recomp](https://github.com/MochiKernel/Squid2Recomp) | Splatoon Raiders 1.1.1 | about 22 minutes |
+| [Wild2Recomp](https://github.com/MochiKernel/Wild2Recomp) 0.2.0 or newer | BOTW, NS2 Edition 1.9.0 | about 14 minutes |
+
+1. Download [`PPSA99436.zip`](https://github.com/MochiKernel/MochiBuilder/releases/download/v0.2.0-beta/PPSA99436.zip) ([all releases](https://github.com/MochiKernel/MochiBuilder/releases)), unzip it and copy the folder to `/data/homebrew/` on the PS5. Do the same with the game's app.
 2. Copy your `.nup` file to `/data/mochi/`.
-3. Open Mochi Builder, choose the game with up and down on the D-pad, and press the cross button. Splatoon Raiders takes about 22 minutes. Keep the app open until it is finished.
+3. Open Mochi Builder, choose the game with up and down on the D-pad, and press the cross button. Keep the app open until it is finished.
 4. Close it and open the game.
 
 If the app was closed too early, open it and press the cross button again: what was already compiled is kept. `/data/mochi/builder.txt` says what happened, for a bug report. Never share your `.nup` or anything in `/data/mochi/<game>/`: it is made from the game.
 
 A game's app brings its own recipe in a folder `mochi/`, so a new game doesn't need a new Mochi Builder. `builder/port.py` makes that folder.
+
+## Add a game
+
+This is for a project that uses ps5-kit's lifter and has an ordinary build on a computer. `game/split.py` makes the two halves from it: the app without game code (`split`, `app`), and the recipe (`recipe`), then `pack` checks and zips them. `game/game_loader_ps5.c` loads the finished `game_code.so`, and shows what is missing until it is there.
+
+- `builder/games/<folder>/game.txt` says which dump the game needs: title, version, and the SHA-256 of its `main`. `result` is the hash and size of the finished file, once a PS5 made it. `needs` is a file that must be there too.
+- A game that changes the lifter's work brings a `game.py` ([Wild2Recomp's](https://github.com/MochiKernel/Wild2Recomp/blob/main/scripts/mochi/game.py) is an example). `before` can patch the lifter, `code` gets each piece of C before it is compiled, `after` runs when all of it was seen, and `files` makes more files from the dump. Such a recipe is `format=2` and needs Mochi Builder 0.2.0 or newer.
 
 ## How it works
 
@@ -25,7 +37,7 @@ The whole story, with diagrams and numbers: [Building a game on the console it r
 
 - `lifter/` runs ps5-kit's lifter, which turns a game's program into C, in Python inside the app.
 - `app/` has the compiler and the linker as functions (`compiler.cpp`, `linker.cpp`), a memory allocator for their threads (`fast_heap.c`) and the screen.
-- `builder/` puts them together. `build_run` (`builder/build.h`) makes a game's `game_code.so` out of the program in its `exefs` folder. The lifter hands each piece of C to the compiler's threads as soon as it is written, so the C never goes to the disk. A build that was closed goes on where it was. For Splatoon Raiders the PS5 makes the same file as a Mac, in 22 minutes ([measurements](app/NOTES.md)). `builder/port.py` collects what it needs for one game, `builder/host_build.sh` makes the same builder for a Mac, and `builder/test_app.py` a test app for the PS5.
+- `builder/` puts them together. `build_run` (`builder/build.h`) makes a game's `game_code.so` out of the program in its `exefs` folder. The lifter hands each piece of C to the compiler's threads as soon as it is written, so the C never goes to the disk. A build that was closed goes on where it was. For Splatoon Raiders the PS5 makes the same file as a Mac ([measurements](app/NOTES.md)). `builder/port.py` collects what it needs for one game, `builder/host_build.sh` makes the same builder for a Mac, and `builder/test_app.py` a test app for the PS5.
 - Clang, LLD and Python as libraries for a PS5 app come from [ps5-clang](https://github.com/MochiKernel/ps5-clang).
 
 All measurements: [app/NOTES.md](app/NOTES.md).
@@ -40,7 +52,7 @@ python3 builder/app.py
 
 The result is `work/builder-app/PPSA99436.zip`.
 
-Tests on the computer: `python3 builder/main_test.py` and `python3 builder/nup_test.py`. `lifter/`, `linker/`, `app/` and `builder/` each have a `test_app.py`, which makes an app that compares one step on the PS5 with a computer's result. Those apps hold code made from your game: they are for your own console and must not be shared.
+Tests on the computer: `python3 builder/main_test.py`, `python3 builder/nup_test.py` and `lifter/lift_module_test.py`. `lifter/`, `linker/`, `app/` and `builder/` each have a `test_app.py`, which makes an app that compares one step on the PS5 with a computer's result. Those apps hold code made from your game: they are for your own console and must not be shared.
 
 ## Credits
 

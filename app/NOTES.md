@@ -69,3 +69,15 @@ One 25.4 MB file of generated C, ps5-kit's options (-O1), 13 cores visible, 11.7
   the same: every function was compared with the ordinary build's.
 - On a computer: `builder/port.py PROJECT SPLIT FILES`, `builder/host_build.sh PROGRAM`, then `PROGRAM FILES EXEFS WORK THREADS`. Python's
   `lib-dynload/*.so` have to be linked into FILES/lifter for that.
+
+## A second game (BOTW, 172,048 functions, 701 MB of C in 168 files)
+
+On a Mac and on the PS5 (firmware 13.60, 2026-12-28). The game brings `game.py` (`builder/build_lift.py`, Game) for 35 jump tables and 23 calls of its own.
+
+- Its C has the same lines as that of the project's ordinary build on a computer: every function was compared.
+- `game_code.so` is 223 MB. It wants 585 names, and the app offers all of them.
+- On the PS5, from the `.nup`, twice from nothing with the same file each time: 847.8 s and 835.1 s (the first: finding functions and the first file 53 s, writing and compiling 792 s, linking 3.3 s), at most 7.24 GB.
+  The game starts and plays from it. The radar data and the size table are byte for byte the Mac's.
+- The PS5's `game_code.so` has the Mac's size, but 376 bytes of one function differ: the compiler (18.1.3 on the PS5, 18.1.8 on the Mac) picked
+  other registers and one move less. It writes the same values in the same order. So the PS5's hash is d0f843a08091853e, the Mac's 16d3aa1a364b7318.
+- With these changes the C for Splatoon Raiders is still the same, line for line (`builder/same-lifters.txt`).

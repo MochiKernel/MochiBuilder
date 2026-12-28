@@ -35,15 +35,16 @@ int scePadRead(int pad, void *samples, int count);
 #endif
 #define NAME "Builder"
 #define BY "by MochiKernel"
-enum { THREADS = 12, PACE = 21, GAMES = 8, FORMAT = 1 };
+enum { THREADS = 12, PACE = 21, GAMES = 8, FORMAT = 2 };
 
 /* A game it can build: game.txt. */
 typedef struct {
     char path[300];                                           /* where that is */
     char folder[64], name[64], version_name[32], also[128];   /* folder: its name in FOLDER; also: another folder to look in */
+    char needs[64];                                           /* a file in its folder that game.py makes: without it the game is not built */
     int format;                                               /* more than FORMAT: made for a newer Builder */
     char main_sum[65];                                        /* SHA-256 of its program */
-    uint64_t title, result, result_size;                      /* result: hash_file of the game_code.so that comes out, with the lifter of that sum */
+    uint64_t title, result, result_size;                      /* result: hash_file of the game_code.so that comes out, with the lifter of that sum; size 0: not known */
     char lifter[65];
     uint32_t version;
     double begin, compile, bytes, pace[PACE];                 /* seconds before the first file and compiling, bytes of C, share of the time at each 1/20 of them */
@@ -111,6 +112,7 @@ static void read_game(const char *folder) {
         else if (!strcmp(line, "format")) g->format = atoi(value);
         else if (!strcmp(line, "name")) snprintf(g->name, sizeof g->name, "%s", value);
         else if (!strcmp(line, "version_name")) snprintf(g->version_name, sizeof g->version_name, "%s", value);
+        else if (!strcmp(line, "needs")) snprintf(g->needs, sizeof g->needs, "%s", value);
         else if (!strcmp(line, "also")) snprintf(g->also, sizeof g->also, "%s", value);
         else if (!strcmp(line, "main")) snprintf(g->main_sum, sizeof g->main_sum, "%s", value);
         else if (!strcmp(line, "title") && sscanf(value, "%llx", &a) == 1) g->title = a;
@@ -147,7 +149,13 @@ static const char *line_of(const char *path, char *line, int size) { /* a file's
 }
 static int is_known(const Game *g) { /* can its result be compared? */
     char sum[80];
-    return !strcmp(line_of(APP "/lifter/version.txt", sum, sizeof sum), g->lifter);
+    if (!g->result_size) return 0;
+    if (!strcmp(line_of(APP "/lifter/version.txt", sum, sizeof sum), g->lifter)) return 1;
+    FILE *f = fopen(APP "/same-lifters.txt", "r");   /* older ones that gave the same C */
+    int same = 0;
+    while (f && !same && fgets(sum, sizeof sum, f)) sum[strcspn(sum, " \r\n")] = 0, same = *sum && !strcmp(sum, g->lifter);
+    if (f) fclose(f);
+    return same;
 }
 /* done.txt in the game's folder: what game_code.so was made with. A new lifter alone does not make it old. */
 static void done_text(const Game *g, char *out, size_t size) {
@@ -160,6 +168,8 @@ static int is_built(const Game *g) {
     struct stat s;
     snprintf(path, sizeof path, FOLDER "/%s/game_code.so", g->folder);
     if (stat(path, &s) || s.st_size < 1) return 0;
+    snprintf(path, sizeof path, FOLDER "/%s/%s", g->folder, g->needs);
+    if (*g->needs && stat(path, &s)) return 0;
     snprintf(path, sizeof path, FOLDER "/%s/done.txt", g->folder);
     done_text(g, want, sizeof want);
     return !strcmp(want, line_of(path, have, sizeof have));
@@ -291,14 +301,14 @@ static const char *build(void) { /* NULL, or what went wrong */
     snprintf(text, sizeof text, "%.0f s", now() - from);
     step(0, STEP_DONE, text);
 
-    const BuildPlan plan = {APP, port, program, folder, THREADS, say, build_step, spare};
+    const BuildPlan plan = {APP, port, program, folder, THREADS, say, build_step, spare, chosen.path};
     if (!build_run(&plan)) return "Something failed. The reason is in " FOLDER "/builder.txt";
     uint64_t size;
     snprintf(path, sizeof path, "%s/game_code.so", folder);
     const uint64_t sum = hash_file(path, &size);
     sayf("game_code.so: %016llx, %llu bytes, should be %016llx, %llu", (unsigned long long)sum, (unsigned long long)size, (unsigned long long)g->result,
          (unsigned long long)g->result_size);
-    if (!is_known(g)) say("(made with another lifter than the known one: not compared)");
+    if (!is_known(g)) say("(no known result for this lifter: not compared)");
     else if (sum != g->result || size != g->result_size) return "The result is not as it should be. Please report it.";
     snprintf(path, sizeof path, "%s/done.txt", folder);
     done_text(g, text, sizeof text);
@@ -365,7 +375,7 @@ int main(void) {
     for (int i = 0; i < 6; i++) snprintf(ui.steps[ui.step_count++].name, sizeof ui.steps[0].name, "%s", names[i]);
     ui.subtitle = subtitle;
     const int font = draw_begin(APP "/font.raw"), error = screen_open(&failed_call);
-    sayf("Builder 3; log %s; font %d; screen %s %#x", log_file ? "open" : "NOT open", font, failed_call, (unsigned)error);
+    sayf("Mochi Builder 0.2.0; log %s; font %d; screen %s %#x", log_file ? "open" : "NOT open", font, failed_call, (unsigned)error);
 
     /* Do not exit on our own: close with the PS button > Close Game. */
     for (int frame = 0, tick = 0;; tick++) {

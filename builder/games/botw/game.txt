@@ -1,0 +1,10 @@
+name=BOTW
+version_name=1.9.0
+title=04007ef00011e001
+version=1114112
+also=/data/wild2recomp
+needs=files/radar.bin
+main=fcb05e1a41944e5188b5cd0bd18546afaaf1be0200b2e3a16cb8aea8f456fc82
+result=d0f843a08091853e 223136176
+time=53 785 701000000
+pace=0.00 0.07 0.10 0.14 0.17 0.21 0.24 0.29 0.33 0.39 0.45 0.52 0.58 0.64 0.71 0.77 0.83 0.88 0.91 0.94 1.00

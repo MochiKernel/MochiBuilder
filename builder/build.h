@@ -15,6 +15,7 @@ typedef struct {
     void (*say)(const char *text);                          /* the log */
     void (*step)(int number, int state, const char *text);  /* a step of the above became one of ui.h's states */
     size_t (*spare)(void);  /* how much memory is free; NULL: always enough */
+    const char *nup;        /* the .nup file, for a game whose port makes files out of the game's data (work/files); or NULL */
 } BuildPlan;
 
 /* Can be read at any time. */

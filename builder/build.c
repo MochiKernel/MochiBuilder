@@ -285,7 +285,7 @@ static int lift_and_compile(void) {
     snprintf(path[0], sizeof path[0], "%s/lifter/python.zip", plan->app);
     snprintf(path[1], sizeof path[1], "%s/lifter", plan->app);
     snprintf(path[2], sizeof path[2], "%s/lifter/src", plan->app);
-    const char *const lift_args[] = {path[2], plan->exefs, plan->work, plan->port, NULL};
+    const char *const lift_args[] = {path[2], plan->exefs, plan->work, plan->port, plan->nup, NULL};
     if (!python_run(path[0], path[1], "build_lift", lift_args, &calls)) fail();
     pthread_mutex_lock(&lock);
     all_there = 1;
